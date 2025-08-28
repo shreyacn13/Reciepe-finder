@@ -1,0 +1,481 @@
+HTML CODE
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Culinary AI - Recipe Generator</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-hat-chef"></i> Culinary AI</h1>
+            <p>Transform your ingredients into extraordinary dishes with our AI-powered recipe generator. Let's create something delicious together!</p>
+        </header>
+
+        <main>
+            <div class="input-section">
+                <div class="form-group">
+                    <label for="ingredients">
+                        <i class="fas fa-basket-shopping"></i>
+                        Your Available Ingredients
+                    </label>
+                    <textarea 
+                        id="ingredients" 
+                        placeholder="List your ingredients, separated by commas (e.g., fresh tomatoes, basil, mozzarella, olive oil)"
+                        rows="4"
+                    ></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="dietary">
+                        <i class="fas fa-leaf"></i>
+                        Dietary Preferences
+                    </label>
+                    <select id="dietary">
+                        <option value="none">No Special Requirements</option>
+                        <option value="vegetarian">Vegetarian</option>
+                        <option value="vegan">Vegan</option>
+                        <option value="gluten-free">Gluten-Free</option>
+                        <option value="dairy-free">Dairy-Free</option>
+                        <option value="keto">Keto-Friendly</option>
+                    </select>
+                </div>
+
+                <button id="generateBtn">
+                    <i class="fas fa-wand-magic-sparkles"></i> Create Recipe
+                </button>
+            </div>
+
+            <div class="recipe-output">
+                <div id="loading" class="hidden">
+                    <div class="spinner"></div>
+                    <p><i class="fas fa-mortar-pestle"></i> Crafting your culinary masterpiece...</p>
+                </div>
+                <div id="recipeResult" class="hidden">
+                    <h2><i class="fas fa-book-open"></i> Your Custom Recipe</h2>
+                    <div id="recipeContent"></div>
+                </div>
+            </div>
+        </main>
+    </div>
+    <script src="script.js"></script>
+</body>
+</html>
+CSS CODE
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+:root {
+    --primary-color: #ff6b6b;
+    --secondary-color: #ff6b6b;
+    --accent-color: #ffb6bf;
+    --text-color: #2c3e50;
+    --background-color: #ffffff;
+    --card-background: rgba(255, 255, 255, 0.92);
+    --success-color: #27ae60;
+}
+
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Poppins:wght@400;500;600&display=swap');
+
+body {
+    font-family: 'Poppins', sans-serif;
+    line-height: 1.6;
+    background-color: var(--background-color);
+    background: linear-gradient(to bottom right, rgba(240, 240, 240, 0.8), rgba(235, 233, 229, 0.8)), 
+    url('https://images.unsplash.com/photo-1543353071-873f17a7a088?ixlib=rb-1.2.1&auto=format&fit=crop&w=1950&q=80') no-repeat center center fixed;
+    color: var(--text-color);
+    background-attachment: fixed;
+    background-size: cover;
+    background-position: center;
+    min-height: 100vh;
+    position: relative;
+}
+
+body::before {
+    content: '';
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(
+        135deg,
+        rgba(231, 76, 60, 0.1),
+        rgba(241, 196, 15, 0.1)
+    );
+    z-index: -1;
+}
+
+.container {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 2.5rem;
+    animation: fadeIn 1s ease-in;
+}
+
+header {
+    text-align: center;
+    margin-bottom: 3.5rem;
+    padding: 3rem 2rem;
+    background: var(--card-background);
+    border-radius: 20px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+    position: relative;
+    overflow: hidden;
+    animation: slideDown 1s ease-out forwards;
+}
+
+header::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 5px;
+    background: linear-gradient(
+        90deg,
+        var(--primary-color),
+        var(--accent-color),
+        var(--secondary-color)
+    );
+    animation: gradientSlide 3s linear infinite;
+}
+
+header h1 {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    color: var(--primary-color);
+    margin-bottom: 1.2rem;
+    font-size: 3rem;
+    text-transform: none;
+    letter-spacing: 1px;
+    position: relative;
+    display: inline-block;
+}
+
+header h1 i {
+    color: var(--accent-color);
+    animation: bounce 2s infinite;
+}
+
+header p {
+    color: var(--text-color);
+    font-size: 1.2rem;
+    opacity: 0.9;
+    max-width: 600px;
+    margin: 0 auto;
+}
+
+.input-section {
+    background: var(--card-background);
+    padding: 3rem;
+    border-radius: 20px;
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.12);
+    margin-bottom: 2.5rem;
+    transition: all 0.4s ease;
+    border: 1px solid rgba(231, 76, 60, 0.1);
+}
+
+.input-section:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.15);
+    border-color: rgba(231, 76, 60, 0.2);
+}
+
+.form-group {
+    margin-bottom: 2.5rem;
+    position: relative;
+}
+
+label {
+    display: block;
+    margin-bottom: 1rem;
+    font-weight: 500;
+    color: var(--text-color);
+    font-size: 1.1rem;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+label i {
+    color: var(--primary-color);
+    font-size: 1.2rem;
+}
+
+textarea, select {
+    width: 100%;
+    padding: 1.2rem;
+    border: 2px solid rgba(231, 76, 60, 0.2);
+    border-radius: 15px;
+    font-size: 1rem;
+    font-family: 'Poppins', sans-serif;
+    background: rgba(255, 255, 255, 0.95);
+    transition: all 0.3s ease;
+    resize: vertical;
+}
+
+textarea:focus, select:focus {
+    outline: none;
+    border-color: var(--primary-color);
+    box-shadow: 0 0 15px rgba(231, 76, 60, 0.15);
+    transform: translateY(-2px);
+}
+
+button {
+    background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+    color: white;
+    padding: 1.3rem 2.5rem;
+    border: none;
+    border-radius: 15px;
+    font-size: 1.2rem;
+    font-weight: 600;
+    cursor: pointer;
+    width: 100%;
+    transition: all 0.4s ease;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    position: relative;
+    overflow: hidden;
+    font-family: 'Poppins', sans-serif;
+}
+
+button::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(
+        120deg,
+        transparent,
+        rgba(255, 255, 255, 0.4),
+        transparent
+    );
+    transition: 0.6s;
+}
+
+button:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 15px 30px rgba(231, 76, 60, 0.3);
+    background: linear-gradient(135deg, var(--secondary-color), var(--primary-color));
+}
+
+button:hover::before {
+    left: 100%;
+}
+
+button:disabled {
+    background: #bdc3c7;
+    cursor: not-allowed;
+    transform: none;
+}
+
+.recipe-output {
+    background: var(--card-background);
+    padding: 3rem;
+    border-radius: 20px;
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.12);
+    transition: all 0.4s ease;
+    opacity: 0;
+    transform: translateY(20px);
+    border: 1px solid rgba(231, 76, 60, 0.1);
+}
+
+.recipe-output:not(.hidden) {
+    animation: fadeInUp 1s ease forwards;
+}
+
+.recipe-output h2 {
+    color: var(--primary-color);
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    font-size: 2rem;
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.recipe-output h2 i {
+    color: var(--accent-color);
+}
+
+#recipeContent {
+    white-space: pre-wrap;
+    line-height: 1.9;
+    font-size: 1.1rem;
+    color: var(--text-color);
+}
+
+.spinner {
+    width: 60px;
+    height: 60px;
+    border: 6px solid rgba(231, 76, 60, 0.1);
+    border-top: 6px solid var(--primary-color);
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+    margin: 30px auto;
+}
+
+#loading {
+    text-align: center;
+    color: var(--text-color);
+}
+
+#loading p {
+    margin-top: 1.2rem;
+    font-size: 1.2rem;
+    animation: pulse 1.5s infinite;
+}
+
+/* Enhanced Animations */
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes slideDown {
+    from {
+        opacity: 0;
+        transform: translateY(-70px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes pulse {
+    0% { opacity: 0.6; transform: scale(0.98); }
+    50% { opacity: 1; transform: scale(1); }
+    100% { opacity: 0.6; transform: scale(0.98); }
+}
+
+@keyframes bounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+}
+
+@keyframes gradientSlide {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .container {
+        padding: 1.5rem;
+    }
+    
+    header {
+        padding: 2rem 1.5rem;
+    }
+    
+    header h1 {
+        font-size: 2.2rem;
+    }
+    
+    .input-section, .recipe-output {
+        padding: 2rem;
+    }
+    
+    button {
+        padding: 1.2rem 2rem;
+    }
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+    width: 12px;
+}
+
+::-webkit-scrollbar-track {
+    background: rgba(231, 76, 60, 0.05);
+    border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--primary-color);
+    border-radius: 10px;
+    border: 3px solid rgba(255, 255, 255, 0.1);
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: var(--secondary-color);
+}
+JAVASCRIPT
+    document.addEventListener('DOMContentLoaded', () => {
+    const generateBtn = document.getElementById('generateBtn');
+    const ingredientsInput = document.getElementById('ingredients');
+    const dietarySelect = document.getElementById('dietary');
+    const loadingDiv = document.getElementById('loading');
+    const recipeResult = document.getElementById('recipeResult');
+    const recipeContent = document.getElementById('recipeContent');
+
+    generateBtn.addEventListener('click', async () => {
+        const ingredients = ingredientsInput.value.trim();
+        const dietary = dietarySelect.value;
+
+        if (!ingredients) {
+            alert('Please enter some ingredients!');
+            return;
+        }
+
+        // Show loading state
+        loadingDiv.classList.remove('hidden');
+        recipeResult.classList.add('hidden');
+        generateBtn.disabled = true;
+
+        try {
+            const response = await fetch('/generate-recipe', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    ingredients,
+                    dietary
+                })
+            });
+
+            const data = await response.json();
+
+            if (response.ok) {
+                recipeContent.textContent = data.recipe;
+                recipeResult.classList.remove('hidden');
+            } else {
+                throw new Error(data.error || 'Failed to generate recipe');
+            }
+        } catch (error) {
+            alert('Error generating recipe: ' + error.message);
+        } finally {
+            loadingDiv.classList.add('hidden');
+            generateBtn.disabled = false;
+        }
+    });
+});
+
